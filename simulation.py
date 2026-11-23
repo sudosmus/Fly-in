@@ -19,14 +19,21 @@ class Simulation:
                         for i in range(1, network.nb_drones + 1)]
         self.occupancy: dict[str, int] = {name: 0 for name in network.zones}
         self.occupancy[network.start.name] = network.nb_drones
+        
+    def finished(self) -> bool:
+        return all(drone.delivered for drone in self.drones)
+    
+    def step(self) -> str:
+        moves = self._play_turn()
+        if not moves:
+            raise RuntimeError("drones cannot move")
+        return " ".join(moves)
+        
 
     def run(self) -> list[str]:
         lines: list[str] = []
-        while not all(drone.delivered for drone in self.drones):
-            moves = self._play_turn()
-            if not moves:
-                raise RuntimeError("drones cannot move")
-            lines.append(" ".join(moves))
+        while not self.finished():
+            lines.append(self.step())
         return lines
 
     def _play_turn(self) -> list[str]:

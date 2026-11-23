@@ -3,6 +3,7 @@ import sys
 from parser import MapParser, ParseError
 from path_finder import Pathfinder
 from simulation import Simulation
+from visualiser import Visualiser
 
 def main() -> None:
 
@@ -17,28 +18,22 @@ def main() -> None:
     except ParseError as error:
         print(f"Error: {error}")
         sys.exit(1)
-    
-    """print(f"{network.nb_drones} drones")
-    print(f"start: {network.start.name}, end: {network.end.name}")
-    for name, zone in network.zones.items():
-        print(f"{name} ({zone.x}, {zone.y}) {zone.zone_type.value} "
-            f"max_drones= {zone.max_drones} color= {zone.color}")
-    for name, con in network.connecteds.items():
-        current_zone = network.zones[name]
-        neighbors = [c.other_side(current_zone).name for c in con]
-        print(f" {name} connects to: {neighbors}")"""
+
 
     distances = Pathfinder(network).distance_to_goal()
     if network.start.name not in distances:
         print("Error: no path found")
         sys.exit(1)
+        
+    simulation = Simulation(network)
+    view = Visualiser(network)
     try:
-        lines = Simulation(network).run()
+        while not simulation.finished():
+            line = simulation.step()
+            print(view.color_line(line))
     except RuntimeError as error:
         print(f"Error: {error}")
         sys.exit(1)
-    for line in lines:
-        print(line)
     
 
 if __name__ == "__main__":
