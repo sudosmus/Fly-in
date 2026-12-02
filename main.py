@@ -7,9 +7,7 @@ from visualiser import Visualiser
 
 def main() -> None:
 
-    if len(sys.argv) != 2:
-        print("Usage: python3 main.py <map_file>")
-        sys.exit(1)
+    args = sys.argv[1]
     try:
         network = MapParser().parse(sys.argv[1])
     except FileNotFoundError:
@@ -27,10 +25,14 @@ def main() -> None:
         
     simulation = Simulation(network)
     view = Visualiser(network)
+    color = sys.stdout.isatty()
     try:
         while not simulation.finished():
             line = simulation.step()
-            print(view.color_line(line))
+            if color:
+                print(view.color_line(line))
+            else:
+                print(line)
     except RuntimeError as error:
         print(f"Error: {error}")
         sys.exit(1)

@@ -2,7 +2,10 @@ PYTHON = python3
 MAP ?= maps/easy/01_linear_path.txt
 
 install:
-	$(PYTHON) -m pip install flake8 mypy
+	$(PYTHON) -m pip install flake8 mypy pygame-ce
+
+visual:
+	$(PYTHON) main.py $(MAP) --visual
 
 run:
 	$(PYTHON) main.py $(MAP)
@@ -22,4 +25,4 @@ lint-strict:
 	flake8 .
 	mypy . --strict
 
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run debug clean lint lint-strict visual
