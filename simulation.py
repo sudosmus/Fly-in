@@ -2,7 +2,7 @@ from models import Zone, Connection, Network, ZoneType
 from path_finder import Pathfinder
 
 class Drone:
-    
+
     def __init__(self, drone_id: int, zone: Zone) -> None:
         self.drone_id = drone_id
         self.zone = zone
@@ -19,16 +19,16 @@ class Simulation:
                         for i in range(1, network.nb_drones + 1)]
         self.occupancy: dict[str, int] = {name: 0 for name in network.zones}
         self.occupancy[network.start.name] = network.nb_drones
-        
+
     def finished(self) -> bool:
         return all(drone.delivered for drone in self.drones)
-    
+
     def step(self) -> str:
         moves = self._play_turn()
         if not moves:
             raise RuntimeError("drones cannot move")
         return " ".join(moves)
-        
+
 
     def run(self) -> list[str]:
         lines: list[str] = []

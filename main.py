@@ -34,7 +34,7 @@ def main() -> None:
     if network.start.name not in distances:
         print("Error: no path found")
         sys.exit(1)
-        
+
     simulation = Simulation(network)
     view = Visualiser(network)
     color = sys.stdout.isatty()
@@ -54,7 +54,7 @@ def main() -> None:
     except RuntimeError as error:
         print(f"Error: {error}")
         sys.exit(1)
-    
+
 
 if __name__ == "__main__":
     main()

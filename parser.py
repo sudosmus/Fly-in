@@ -105,8 +105,8 @@ class MapParser:
         if capacity <= 0:
             raise ParseError(line_nb, "max_link_capacity must be positive")
         return Connection(zones[a_text], zones[b_text], capacity)
-      
-        
+
+
     def _parse_zone(self, content: str, line_nb: int) -> Zone:
         if "[" in content:
             index = content.index("[")
@@ -115,7 +115,7 @@ class MapParser:
         else:
             main = content
             meta_text = ""
-        
+
         try:
             name, x_text, y_text = main.split()
         except ValueError:
@@ -170,5 +170,4 @@ class MapParser:
             result[key] = value
         return result
 
-           
-    
+

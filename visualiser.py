@@ -54,7 +54,7 @@ def block(text: str, color: str | None) -> str:
     return f"\033[48;2;{r};{g};{b}m\033[{front}m{text}{RESET}"
 
 class Visualiser:
-    
+
     def __init__(self, network: Network) -> None:
         self.network = network
         zones = network.zones.values()
@@ -65,7 +65,7 @@ class Visualiser:
         self.grid: dict[tuple[int, int], Zone] = {}
         for zone in zones:
             self.grid[(zone.x, zone.y)] = zone
-        
+
     def color_line(self, line: str) -> str:
         parts: list[str] = []
         for move in line.split():
@@ -111,8 +111,8 @@ class Visualiser:
             status += "  in flight: " + " ".join(flying)
         rows.append(status)
         return "\n".join(rows)
-                
-            
+
+
 
     def _cell(self, zone: Zone, drones: int) -> str:
         if zone is self.network.start:

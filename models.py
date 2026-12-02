@@ -8,9 +8,9 @@ class ZoneType(Enum):
     PRIORITY = "priority"
 
 class Zone:
-    
-    def __init__(self, name: str, x: int, y: int, 
-                zone_type: ZoneType = ZoneType.NORMAL, color: str | None = None, 
+
+    def __init__(self, name: str, x: int, y: int,
+                zone_type: ZoneType = ZoneType.NORMAL, color: str | None = None,
                 max_drones: int = 1) -> None:
         self.name = name
         self.x = x
@@ -27,7 +27,7 @@ class Zone:
         if self.zone_type == ZoneType.RESTRICTED:
             return 2
         return 1
-        
+
 
 
 class Connection:
@@ -35,7 +35,7 @@ class Connection:
         self.a = a
         self.b = b
         self.max_link_capacity = max_link_capacity
-    
+
     def other_side(self, zone: Zone) -> Zone:
         if zone is self.a:
             return self.b
@@ -60,4 +60,4 @@ class Network:
                 """Each connection goes into the lists of both zones"""
                 self.connecteds[con.a.name].append(con)
                 self.connecteds[con.b.name].append(con)
-            
+
