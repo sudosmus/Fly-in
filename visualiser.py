@@ -107,6 +107,8 @@ class Visualiser:
                     cells.append(self._cell((zone), count[zone.name]))
             rows.append("".join(cells))
         status = f"delivered {delivered}/{self.network.nb_drones}"
+        if flying:
+            status += "  in flight: " + " ".join(flying)
         rows.append(status)
         return "\n".join(rows)
                 
