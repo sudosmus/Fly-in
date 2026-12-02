@@ -22,6 +22,9 @@ def main() -> None:
     except FileNotFoundError:
         print(f"Error: file not found: {map_file}")
         sys.exit(1)
+    except IsADirectoryError:
+        print(f"Error: not a file: {map_file}")
+        sys.exit(1)
     except ParseError as error:
         print(f"Error: {error}")
         sys.exit(1)
