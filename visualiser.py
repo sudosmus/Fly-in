@@ -1,4 +1,5 @@
-from models import Network
+from models import Network, Zone, ZoneType
+from simulation import Drone
 
 RESET = "\033[0m"
 BOLD = "\033[1m"
@@ -26,6 +27,7 @@ COLORS: dict[str, tuple[int, int, int]] = {
 
 RAINBOW = ["crimson", "orange", "gold", "green", "cyan", "purple"]
 DEFAULT = (190, 180, 220)
+CELL = 5
 
 
 def rgb(color: str | None) -> tuple[int, int, int]:
@@ -55,6 +57,14 @@ class Visualiser:
     
     def __init__(self, network: Network) -> None:
         self.network = network
+        zones = network.zones.values()
+        self.min_x = min(z.x for z in zones)
+        self.max_x = max(z.x for z in zones)
+        self.min_y = min(z.y for z in zones)
+        self.max_y = max(z.y for z in zones)
+        self.grid: dict[tuple[[int, int], Zone]] = {}
+        for zone in zones:
+            self.grid[(zone.x, zone.y)] = zone
         
     def color_line(self, line: str) -> str:
         parts: list[str] = []
@@ -67,5 +77,53 @@ class Visualiser:
                 place_text = DIM + place + RESET
             parts.append(BOLD + drone + RESET + "-" + place_text)
         return " ".join(parts)
-        
-        
+
+    def board(self, turn: int, drones: list[Drone]) -> str:
+        """draw the map grid with the number of drones in each zone"""
+
+        count: dict[str, int] = {name: 0 for name in self.network.zones}
+        flying: list[str] = []
+        delivered = 0
+        for drone in drones:
+            if drone.delivered:
+                delivered += 1
+            elif drone.flying_to is not None:
+                target = drone.flying_to
+                flying.append(f"D{drone.drone_id}->"paint(target.name, target.color))
+            else:
+                count[drone.zone.name] += 1
+        count[self.network.end.name] = delivered
+
+        rows = [f"---turn {turn}"]
+        for y in range(self.min_y, self.max.y + 1)
+            if y > self.min_y:
+                rows.append("")
+            cells: list[str] = []
+            for x in range(self.min_x, self.max_x + 1):
+                zone = self.grid.get((x, y))
+                if zone is None:
+                    cells.append("" * CELL)
+                else:
+                    cells.append(self._cell((zone), count[zone.name]))
+            rows.append("".join(cells))
+            return "\n".join(rows)
+                
+            
+
+    def _cells(self, zone: Zone, drones: int) -> str:
+        if zone is self.network.start:
+            mark = "S"
+        elif zone is self.network.end:
+            mark = "E"
+        elif zone.zone_type = ZoneType.BLOCKED:
+            mark = "x"
+        elif zone.zone_type = ZoneType.RESTRICTED:
+            mark = "r"
+        else:
+            mark = ""
+        if drones:
+            text = f"{mark}{drones}"
+        else:
+            text = mark or "."
+        color = zone.color
+        return block(text.center(CELL - 1), color) + " "

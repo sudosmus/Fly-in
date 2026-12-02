@@ -5,9 +5,18 @@ from path_finder import Pathfinder
 from simulation import Simulation
 from visualiser import Visualiser
 
+USAGE = "Usage: python3 main.py [--visual] <map_file>"
 def main() -> None:
 
     args = sys.argv[1]
+    visual = "--visual" in args
+    files = [arg for arg in args if not arg.startswith("--")]
+    unknown = [arg for arg in args if arg.startswith("--") and arg != "--visual"]
+    if len(files) != 1 or unknown:
+        print(USAGE)
+        sys.exit(1)
+    map_file = files[0]
+
     try:
         network = MapParser().parse(sys.argv[1])
     except FileNotFoundError:
@@ -26,9 +35,14 @@ def main() -> None:
     simulation = Simulation(network)
     view = Visualiser(network)
     color = sys.stdout.isatty()
+    turn = 0
+    if visual:
+        print(view.board(turn, simulation.drones) + "\n")
     try:
         while not simulation.finished():
             line = simulation.step()
+            if visual:
+                print(view.board(turn, simulation.drones))
             if color:
                 print(view.color_line(line))
             else:
