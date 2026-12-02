@@ -62,7 +62,7 @@ class Visualiser:
         self.max_x = max(z.x for z in zones)
         self.min_y = min(z.y for z in zones)
         self.max_y = max(z.y for z in zones)
-        self.grid: dict[tuple[[int, int], Zone]] = {}
+        self.grid: dict[tuple[int, int], Zone] = {}
         for zone in zones:
             self.grid[(zone.x, zone.y)] = zone
         
@@ -89,35 +89,36 @@ class Visualiser:
                 delivered += 1
             elif drone.flying_to is not None:
                 target = drone.flying_to
-                flying.append(f"D{drone.drone_id}->"paint(target.name, target.color))
+                flying.append(f"D{drone.drone_id}->" + paint(target.name, target.color))
             else:
                 count[drone.zone.name] += 1
         count[self.network.end.name] = delivered
 
         rows = [f"---turn {turn}"]
-        for y in range(self.min_y, self.max.y + 1)
+        for y in range(self.min_y, self.max_y + 1):
             if y > self.min_y:
                 rows.append("")
             cells: list[str] = []
             for x in range(self.min_x, self.max_x + 1):
                 zone = self.grid.get((x, y))
                 if zone is None:
-                    cells.append("" * CELL)
+                    cells.append(" " * CELL)
                 else:
                     cells.append(self._cell((zone), count[zone.name]))
             rows.append("".join(cells))
-            return "\n".join(rows)
+        status = f"delivered {delivered}/{self.network.nb_drones}"
+        return "\n".join(rows)
                 
             
 
-    def _cells(self, zone: Zone, drones: int) -> str:
+    def _cell(self, zone: Zone, drones: int) -> str:
         if zone is self.network.start:
             mark = "S"
         elif zone is self.network.end:
             mark = "E"
-        elif zone.zone_type = ZoneType.BLOCKED:
+        elif zone.zone_type == ZoneType.BLOCKED:
             mark = "x"
-        elif zone.zone_type = ZoneType.RESTRICTED:
+        elif zone.zone_type == ZoneType.RESTRICTED:
             mark = "r"
         else:
             mark = ""

@@ -8,7 +8,7 @@ from visualiser import Visualiser
 USAGE = "Usage: python3 main.py [--visual] <map_file>"
 def main() -> None:
 
-    args = sys.argv[1]
+    args = sys.argv[1:]
     visual = "--visual" in args
     files = [arg for arg in args if not arg.startswith("--")]
     unknown = [arg for arg in args if arg.startswith("--") and arg != "--visual"]
@@ -18,9 +18,9 @@ def main() -> None:
     map_file = files[0]
 
     try:
-        network = MapParser().parse(sys.argv[1])
+        network = MapParser().parse(map_file)
     except FileNotFoundError:
-        print(f"Error: file not found: {sys.argv[1]}")
+        print(f"Error: file not found: {map_file}")
         sys.exit(1)
     except ParseError as error:
         print(f"Error: {error}")
@@ -41,6 +41,7 @@ def main() -> None:
     try:
         while not simulation.finished():
             line = simulation.step()
+            turn += 1
             if visual:
                 print(view.board(turn, simulation.drones))
             if color:
