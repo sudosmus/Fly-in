@@ -1,6 +1,7 @@
 from models import Network, ZoneType
 import heapq
 
+
 class Pathfinder():
     def __init__(self, network: Network) -> None:
         self.network = network

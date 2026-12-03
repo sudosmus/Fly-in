@@ -1,6 +1,7 @@
 from models import Zone, Connection, Network, ZoneType
 from path_finder import Pathfinder
 
+
 class Drone:
 
     def __init__(self, drone_id: int, zone: Zone) -> None:
@@ -16,7 +17,7 @@ class Simulation:
         self.network = network
         self.distances = Pathfinder(network).distance_to_goal()
         self.drones = [Drone(i, network.start)
-                        for i in range(1, network.nb_drones + 1)]
+                       for i in range(1, network.nb_drones + 1)]
         self.occupancy: dict[str, int] = {name: 0 for name in network.zones}
         self.occupancy[network.start.name] = network.nb_drones
 
@@ -29,7 +30,6 @@ class Simulation:
             raise RuntimeError("drones cannot move")
         return " ".join(moves)
 
-
     def run(self) -> list[str]:
         lines: list[str] = []
         while not self.finished():
@@ -40,8 +40,6 @@ class Simulation:
         moves: list[str] = []
         link_used: dict[frozenset[str], int] = {}
         landed: set[int] = set()
-
-        #flying drones land
         for drone in self.drones:
             if drone.flying_to is not None:
                 drone.zone = drone.flying_to
@@ -50,14 +48,10 @@ class Simulation:
                 moves.append(f"D{drone.drone_id}-{drone.zone.name}")
                 if drone.zone is self.network.end:
                     drone.delivered = True
-
-        #drones on the ground, closest to the end first
         ground = [d for d in self.drones
-                    if not d.delivered and d.flying_to is None
-                    and d.drone_id not in landed]
+                  if not d.delivered and d.flying_to is None
+                  and d.drone_id not in landed]
         ground.sort(key=lambda d: (self.distances[d.zone.name], d.drone_id))
-
-        #each drone moves if it can, otherwise waits
         for drone in ground:
             choice = self._choose_next(drone, link_used)
             if choice is None:
@@ -78,9 +72,9 @@ class Simulation:
                     drone.delivered = True
         return moves
 
-    def _choose_next(self, drone: Drone, link_used: dict[frozenset[str], int]
-                    ) -> tuple[Zone, Connection] | None:
-        """Pick the best free neighbor closer to the end or None to wait"""
+    def _choose_next(self, drone: Drone,
+                     link_used: dict[frozenset[str], int]
+                     ) -> tuple[Zone, Connection] | None:
         here = self.distances[drone.zone.name]
         options: list[tuple[int, int, str, Zone, Connection]] = []
         for link in self.network.connecteds[drone.zone.name]:
@@ -93,7 +87,8 @@ class Simulation:
                 continue
             total = neighbor.move_cost() + self.distances[neighbor.name]
             not_priority = 0 if neighbor.zone_type == ZoneType.PRIORITY else 1
-            options.append((total, not_priority, neighbor.name, neighbor, link))
+            options.append((total, not_priority, neighbor.name,
+                            neighbor, link))
 
         for _, _, _, neighbor, link in sorted(options):
             key = frozenset({link.a.name, link.b.name})

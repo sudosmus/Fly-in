@@ -35,6 +35,7 @@ def rgb(color: str | None) -> tuple[int, int, int]:
         return DEFAULT
     return COLORS.get(color.lower(), DEFAULT)
 
+
 def paint(text: str, color: str | None) -> str:
     if color == "rainbow":
         letters: list[str] = []
@@ -45,6 +46,7 @@ def paint(text: str, color: str | None) -> str:
     r, g, b = rgb(color)
     return f"\033[38;2;{r};{g};{b}m{text}{RESET}"
 
+
 def block(text: str, color: str | None) -> str:
     if color == "rainbow":
         color = "violet"
@@ -52,6 +54,7 @@ def block(text: str, color: str | None) -> str:
     light = r * 0.3 + g * 0.6 + b * 0.1 > 140
     front = "30" if light else "97"
     return f"\033[48;2;{r};{g};{b}m\033[{front}m{text}{RESET}"
+
 
 class Visualiser:
 
@@ -89,7 +92,8 @@ class Visualiser:
                 delivered += 1
             elif drone.flying_to is not None:
                 target = drone.flying_to
-                flying.append(f"D{drone.drone_id}->" + paint(target.name, target.color))
+                flying.append(f"D{drone.drone_id}->"
+                              + paint(target.name, target.color))
             else:
                 count[drone.zone.name] += 1
         count[self.network.end.name] = delivered
@@ -111,8 +115,6 @@ class Visualiser:
             status += "  in flight: " + " ".join(flying)
         rows.append(status)
         return "\n".join(rows)
-
-
 
     def _cell(self, zone: Zone, drones: int) -> str:
         if zone is self.network.start:

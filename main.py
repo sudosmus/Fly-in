@@ -6,12 +6,15 @@ from simulation import Simulation
 from visualiser import Visualiser
 
 USAGE = "Usage: python3 main.py [--visual] <map_file>"
+
+
 def main() -> None:
 
     args = sys.argv[1:]
     visual = "--visual" in args
     files = [arg for arg in args if not arg.startswith("--")]
-    unknown = [arg for arg in args if arg.startswith("--") and arg != "--visual"]
+    unknown = [arg for arg in args
+               if arg.startswith("--") and arg != "--visual"]
     if len(files) != 1 or unknown:
         print(USAGE)
         sys.exit(1)
@@ -28,8 +31,6 @@ def main() -> None:
     except ParseError as error:
         print(f"Error: {error}")
         sys.exit(1)
-
-
     distances = Pathfinder(network).distance_to_goal()
     if network.start.name not in distances:
         print("Error: no path found")

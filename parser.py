@@ -29,21 +29,27 @@ class MapParser:
                 content = content.strip()
                 if nb_drones is None:
                     if prefix != "nb_drones":
-                        raise ParseError(line_nb, "first line must be 'nb_drones: <number>")
+                        raise ParseError(line_nb,
+                                         "first line must be "
+                                         "'nb_drones: <number>")
                     try:
                         value = int(content)
                     except ValueError:
-                        raise ParseError(line_nb, f"invalid number of drones: '{content}'")
+                        raise ParseError(line_nb,
+                                         f"invalid nb_drones: '{content}'")
                     if value <= 0:
-                        raise ParseError(line_nb, "Number of drones must be positive")
+                        raise ParseError(line_nb,
+                                         "Number of drones must be positive")
                     nb_drones = value
                     continue
                 if prefix == "nb_drones":
-                    raise ParseError(line_nb, "multiple entry for number of drones")
+                    raise ParseError(line_nb,
+                                     "multiple entry for number of drones")
                 elif prefix in ("start_hub", "end_hub", "hub"):
                     zone = self._parse_zone(content, line_nb)
                     if zone.name in zones:
-                        raise ParseError(line_nb, f"multiple entry for zone name {zone.name}")
+                        raise ParseError(line_nb,
+                                         f"duplicate zone name {zone.name}")
                     zones[zone.name] = zone
 
                     if prefix == "start_hub":
@@ -55,10 +61,12 @@ class MapParser:
                             raise ParseError(line_nb, "multiple end hub")
                         end = zone
                 elif prefix == "connection":
-                    connection = self._parse_connection(line_nb, content, zones)
+                    connection = self._parse_connection(
+                        line_nb, content, zones)
                     pair = frozenset({connection.a.name, connection.b.name})
                     if pair in seen_pairs:
-                        raise ParseError(line_nb, f"duplicate connection{content}")
+                        raise ParseError(line_nb,
+                                         f"duplicate connection{content}")
                     seen_pairs.add(pair)
                     connections.append(connection)
                 else:
@@ -69,10 +77,10 @@ class MapParser:
             raise ParseError(0, "missing start_hub")
         if end is None:
             raise ParseError(0, "missing end_hub")
-        return Network(nb_drones, zones, connections, start, end
-        )
+        return Network(nb_drones, zones, connections, start, end)
 
-    def _parse_connection(self, line_nb: int, content: str, zones: dict[str, Zone]) -> Connection:
+    def _parse_connection(self, line_nb: int, content: str,
+                          zones: dict[str, Zone]) -> Connection:
         if "[" in content:
             index = content.index("[")
             main = content[:index].strip()
@@ -101,11 +109,11 @@ class MapParser:
         try:
             capacity = int(cap_text)
         except ValueError:
-            raise ParseError(line_nb, f"capacity must be an integer: '{cap_text}'")
+            raise ParseError(line_nb,
+                             f"capacity must be an integer: '{cap_text}'")
         if capacity <= 0:
             raise ParseError(line_nb, "max_link_capacity must be positive")
         return Connection(zones[a_text], zones[b_text], capacity)
-
 
     def _parse_zone(self, content: str, line_nb: int) -> Zone:
         if "[" in content:
@@ -124,7 +132,8 @@ class MapParser:
             x = int(x_text)
             y = int(y_text)
         except ValueError:
-            raise ParseError(line_nb, f"Coordinates must be integers: '{x_text} {y_text}'")
+            raise ParseError(line_nb,
+                             f"invalid coordinates: '{x_text} {y_text}'")
         if "-" in name:
             raise ParseError(line_nb, f"Found '-' in the zone name: {name}")
         meta = self._parse_metadata(meta_text, line_nb)
@@ -142,11 +151,11 @@ class MapParser:
         try:
             max_drones = int(max_dtext)
         except ValueError:
-            raise ParseError(line_nb, f"max drones must be integer: '{max_dtext}'")
+            raise ParseError(line_nb,
+                             f"max drones must be integer: '{max_dtext}'")
         if max_drones <= 0:
             raise ParseError(line_nb, "max drones must be positive")
         return Zone(name, x, y, zone_type, color, max_drones)
-
 
     def _parse_metadata(self, meta_text: str, line_nb: int) -> dict[str, str]:
         """Turn [key=value ...] into a dict of strings"""
@@ -162,12 +171,11 @@ class MapParser:
             try:
                 key, value = item.split("=")
             except ValueError:
-                raise ParseError(line_nb, f"Error in meta data format '{item}'")
+                raise ParseError(line_nb,
+                                 f"Error in meta data format '{item}'")
             if not key or not value:
                 raise ParseError(line_nb, f"Invalid meta data item '{item}'")
             if key in result:
                 raise ParseError(line_nb, f"duplicate meta data key '{key}'")
             result[key] = value
         return result
-
-
