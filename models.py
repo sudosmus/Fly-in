@@ -1,7 +1,9 @@
+"""Data classes for the drone network: zones, connections and the map."""
 from enum import Enum
 
 
 class ZoneType(Enum):
+    """Type of a zone, which decides if and how drones can enter it."""
 
     NORMAL = "normal"
     BLOCKED = "blocked"
@@ -10,11 +12,22 @@ class ZoneType(Enum):
 
 
 class Zone:
+    """A zone of the map with its coordinates, type, color and capacity."""
 
     def __init__(self, name: str, x: int, y: int,
                  zone_type: ZoneType = ZoneType.NORMAL,
                  color: str | None = None,
                  max_drones: int = 1) -> None:
+        """Create a zone.
+
+        Args:
+            name: Zone name from the map file.
+            x: Horizontal coordinate.
+            y: Vertical coordinate.
+            zone_type: Normal, blocked, restricted or priority.
+            color: Color name used by visualiser, or None.
+            max_drones: Zones drone capacity.
+        """
         self.name = name
         self.x = x
         self.y = y
@@ -23,7 +36,11 @@ class Zone:
         self.max_drones = max_drones
 
     def move_cost(self) -> int:
-        "Turns needed to enter the zone (default 1, restricted 2)"
+        """Return the turns needed to enter the zone (restricted: 2)
+
+        Raises:
+            ValueError: If the zone is blocked.
+        """
         if self.zone_type == ZoneType.BLOCKED:
             raise ValueError(f"Cannot enter the blocked zone {self.name}")
         if self.zone_type == ZoneType.RESTRICTED:
@@ -32,12 +49,18 @@ class Zone:
 
 
 class Connection:
+    """A two way link between two zones with a drone capacity."""
+
     def __init__(self, a: Zone, b: Zone, max_link_capacity: int = 1) -> None:
         self.a = a
         self.b = b
         self.max_link_capacity = max_link_capacity
 
     def other_side(self, zone: Zone) -> Zone:
+        """Return the zone at the other side of the link.
+        Raises:
+            ValueError: If the given zone is not part of this link.
+        """
         if zone is self.a:
             return self.b
         if zone is self.b:
@@ -46,10 +69,20 @@ class Connection:
 
 
 class Network:
+    """The whole map: drones, zones, links and the start and end zones."""
+
     def __init__(self, nb_drones: int, zones: dict[str, Zone],
                  connections: list[Connection],
                  start: Zone,
                  end: Zone) -> None:
+        """Store the map and list the links of every zone.
+        Args:
+            nb_drones: Number of drones starting at the start zone.
+            zones: All zones, keyed by name.
+            connections: All links between zones.
+            start: The start zone.
+            end: The end zone.
+        """
         self.nb_drones = nb_drones
         self.zones = zones
         self.start = start

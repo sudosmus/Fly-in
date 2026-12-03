@@ -1,3 +1,4 @@
+"""Entry point: parse a map, run the simulation and print each turn."""
 import sys
 
 from parser import MapParser, ParseError
@@ -9,7 +10,11 @@ USAGE = "Usage: python3 main.py [--visual] <map_file>"
 
 
 def main() -> None:
-
+    """Read the arguments, run the simulation and print the moves.
+    Usage: python3 main.py [--visual] <mao_file>. With --visual, the
+    map grid is printed after every turn. Every error is printed as a
+    message and the program exits with status 1, without a traceback.
+    """
     args = sys.argv[1:]
     visual = "--visual" in args
     files = [arg for arg in args if not arg.startswith("--")]
@@ -27,6 +32,12 @@ def main() -> None:
         sys.exit(1)
     except IsADirectoryError:
         print(f"Error: not a file: {map_file}")
+        sys.exit(1)
+    except OSError as error:
+        print(f"Error: cannot read {map_file}: {error.strerror}")
+        sys.exit(1)
+    except UnicodeDecodeError:
+        print(f"Error: {map_file} is not a text file")
         sys.exit(1)
     except ParseError as error:
         print(f"Error: {error}")

@@ -1,15 +1,28 @@
+"""Read a map file and turn it into a Network object."""
 from models import Zone, Connection, ZoneType, Network
 
 
 class ParseError(Exception):
-    """ Raised when the map has an error """
+    """Error in the map file, with the line where it was found."""
+
     def __init__(self, line_nb: int, message: str) -> None:
+        """Build the message as 'Line <line_nb>: <message>'."""
         super().__init__(f"Line {line_nb}: {message}")
 
 
 class MapParser:
-    """ Takes the file name as arg, returns a network object """
+    """Parser for the map file format described in the subject."""
+
     def parse(self, path: str) -> Network:
+        """Read the map file line by line and build the network.
+        Args:
+            path: Path of the map file.
+        Returns:
+            The network with all zones, connections and drones.
+        Raises:
+            ParseError: If a line breaks the map format.
+            FileNotFoundError: If the file doesn't exist.
+        """
         nb_drones: int | None = None
         zones: dict[str, Zone] = {}
         connections: list[Connection] = []
@@ -31,7 +44,7 @@ class MapParser:
                     if prefix != "nb_drones":
                         raise ParseError(line_nb,
                                          "first line must be "
-                                         "'nb_drones: <number>")
+                                         "'nb_drones: <number>'")
                     try:
                         value = int(content)
                     except ValueError:
@@ -66,7 +79,7 @@ class MapParser:
                     pair = frozenset({connection.a.name, connection.b.name})
                     if pair in seen_pairs:
                         raise ParseError(line_nb,
-                                         f"duplicate connection{content}")
+                                         f"duplicate connection {content}")
                     seen_pairs.add(pair)
                     connections.append(connection)
                 else:
@@ -81,6 +94,16 @@ class MapParser:
 
     def _parse_connection(self, line_nb: int, content: str,
                           zones: dict[str, Zone]) -> Connection:
+        """Parse 'a-b [max_link_capacity=N]' into a Connection.
+        Args:
+            line_nb: Line number, used in error messages.
+            content: The text after 'connection:'.
+            zones: Zones defined so far, keyed by name.
+        Returns:
+            The connection between the two zones.
+        Raises:
+            ParseError: If the format, a zone name or the capacity is wrong.
+        """
         if "[" in content:
             index = content.index("[")
             main = content[:index].strip()
@@ -116,6 +139,15 @@ class MapParser:
         return Connection(zones[a_text], zones[b_text], capacity)
 
     def _parse_zone(self, content: str, line_nb: int) -> Zone:
+        """Parse '<name> <x> <y> [metadata]' into a Zone.
+        Args:
+            content: The text after 'hub:', 'start_hub:' or 'end_hub:'.
+            line_nb: Line number, used in error messages.
+        Returns:
+            The new zone.
+        Raises:
+            ParseError: If the name, coordinates or metadata are invalid.
+        """
         if "[" in content:
             index = content.index("[")
             main = content[:index].strip()
@@ -158,7 +190,10 @@ class MapParser:
         return Zone(name, x, y, zone_type, color, max_drones)
 
     def _parse_metadata(self, meta_text: str, line_nb: int) -> dict[str, str]:
-        """Turn [key=value ...] into a dict of strings"""
+        """Turn [key=value ...] into a dict of strings
+        Raises:
+            ParseError: If the brackets or an item are malformed
+        """
         result: dict[str, str] = {}
         if not meta_text:
             return result

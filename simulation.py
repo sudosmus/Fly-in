@@ -1,10 +1,16 @@
+"""Turn by turn simulation that moves the drones to the end zone"""
 from models import Zone, Connection, Network, ZoneType
 from path_finder import Pathfinder
 
 
 class Drone:
+    """One drone and where it is.
+    While a drone flies to a restricted zone, zone is the zone it left
+    and flying_to is where it will land next turn.
+    """
 
     def __init__(self, drone_id: int, zone: Zone) -> None:
+        """Create a drone standing in the given zone."""
         self.drone_id = drone_id
         self.zone = zone
         self.flying_to: Zone | None = None
@@ -12,8 +18,12 @@ class Drone:
 
 
 class Simulation:
+    """Move all drones from the start to the end zone, one turn at a time."""
 
     def __init__(self, network: Network) -> None:
+        """occupancy counts the drones in each zone, including the drones that
+        are still flying to a restricted zone (their place is reserved).
+        """
         self.network = network
         self.distances = Pathfinder(network).distance_to_goal()
         self.drones = [Drone(i, network.start)
@@ -22,21 +32,34 @@ class Simulation:
         self.occupancy[network.start.name] = network.nb_drones
 
     def finished(self) -> bool:
+        """Return True when every drone has been delivered."""
         return all(drone.delivered for drone in self.drones)
 
     def step(self) -> str:
+        """Play one turn and return its output line.
+        Raises:
+            RunTimeError: If no drone can move.
+        """
         moves = self._play_turn()
         if not moves:
             raise RuntimeError("drones cannot move")
         return " ".join(moves)
 
     def run(self) -> list[str]:
+        """Play every turn until all drones are delivered."""
         lines: list[str] = []
         while not self.finished():
             lines.append(self.step())
         return lines
 
     def _play_turn(self) -> list[str]:
+        """Move the drones for one turn.
+        First, drones flying to a restricted zone land. Then the drones
+        on the ground move, closest to the end first, so a zone emptied
+        this turn can be used by the next drone in the same turn.
+        Returns:
+            The moves of this turn, like 'D1-roof1'.
+        """
         moves: list[str] = []
         link_used: dict[frozenset[str], int] = {}
         landed: set[int] = set()
@@ -75,6 +98,16 @@ class Simulation:
     def _choose_next(self, drone: Drone,
                      link_used: dict[frozenset[str], int]
                      ) -> tuple[Zone, Connection] | None:
+        """Pick the best free neighbor closer to the end, or None to wait.
+        Neighbors are sorted by turns to the end, then priority zones
+        first, then by name. A neighbor is skipped if its link or the
+        zone itself is full.
+        Args:
+            drone: The drone that wants to move.
+            link_used: How many drones already use each link this turn.
+        Returns:
+            The zone to move to move to and the link to use, or None.
+        """
         here = self.distances[drone.zone.name]
         options: list[tuple[int, int, str, Zone, Connection]] = []
         for link in self.network.connecteds[drone.zone.name]:
@@ -103,12 +136,13 @@ class Simulation:
         return None
 
     def _has_room(self, zone: Zone) -> bool:
+        """Return True if zone can take one more drone now"""
         if zone is self.network.start or zone is self.network.end:
             return True
         return self.occupancy[zone.name] < zone.max_drones
 
     def _has_room_on_landing(self, zone: Zone) -> bool:
-        """Check if the drone taking off now can land in zone next turn"""
+        """Return True if a drone leaving now can land in zone next turn."""
         if zone is self.network.end:
             return True
         taken = self.occupancy[zone.name] - self._sure_to_leave(zone)
